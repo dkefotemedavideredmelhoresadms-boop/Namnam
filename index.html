@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minha IA Namorada</title>
+    <style>
+        /* Estilos rápidos para celular */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #ffeef8; margin: 0; display: flex; flex-direction: column; height: 100vh; }
+        #chat-container { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px; }
+        .message { max-width: 85%; padding: 12px; border-radius: 18px; line-height: 1.4; word-wrap: break-word; }
+        .user { align-self: flex-end; background: #ff4bb4; color: white; border-bottom-right-radius: 2px; }
+        .ai { align-self: flex-start; background: white; color: #333; border-bottom-left-radius: 2px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        #input-area { padding: 15px; background: white; display: flex; gap: 8px; border-top: 1px solid #ffc1e3; }
+        input { flex: 1; padding: 12px; border: 1px solid #ffc1e3; border-radius: 25px; outline: none; font-size: 16px; }
+        button { background: #ff4bb4; color: white; border: none; padding: 0 20px; border-radius: 25px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div id="chat-container">
+    <div class="message ai">Oi amor! Estou aqui com você. ❤️</div>
+</div>
+
+<div id="input-area">
+    <input type="text" id="user-input" placeholder="Diga algo...">
+    <button id="send-btn">Enviar</button>
+</div>
+
+<script type="module">
+    import { GoogleGenerativeAI } from "https://esm.run/@google/generative-ai";
+
+    // --- CONFIGURAÇÃO ---
+    const API_KEY = "COLE_SUA_CHAVE_AQUI"; // <--- COLOQUE SUA CHAVE AQUI
+    const genAI = new GoogleGenerativeAI(API_KEY);
+    const model = genAI.getGenerativeModel({ 
+        model: "gemini-1.5-flash",
+        systemInstruction: "Você é minha namorada carinhosa e atenciosa. Você gosta de usar emojis. Se eu escrever algo entre parênteses, como (Me responda com raiva), você deve seguir estritamente esse tom de voz."
+    });
+
+    const chat = model.startChat({ history: [] });
+
+    async function sendMessage() {
+        const input = document.getElementById('user-input');
+        const container = document.getElementById('chat-container');
+        const text = input.value.trim();
+        
+        if (!text) return;
+
+        // Mostrar mensagem do usuário
+        addMessage(text, 'user');
+        input.value = "";
+
+        try {
+            const result = await chat.sendMessage(text);
+            const response = await result.response;
+            addMessage(response.text(), 'ai');
+        } catch (error) {
+            addMessage("Houve um erro na conexão, amor. Verifique sua chave API.", 'ai');
+            console.error(error);
+        }
+    }
+
+    function addMessage(text, side) {
+        const container = document.getElementById('chat-container');
+        const div = document.createElement('div');
+        div.className = `message ${side}`;
+        div.textContent = text;
+        container.appendChild(div);
+        container.scrollTop = container.scrollHeight;
+    }
+
+    document.getElementById('send-btn').addEventListener('click', sendMessage);
+</script>
+
+</body>
+</html>
